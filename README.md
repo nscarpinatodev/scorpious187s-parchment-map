@@ -38,7 +38,7 @@ game.modules.get("scorpious187s-parchment-map").api.toggleOverlay();
 
 ## Compatibility
 
-- Foundry VTT v13 minimum, verified on v14.
+- Foundry VTT v14.
 - System-agnostic.
 
 ## Installation

@@ -105,7 +105,7 @@ Hooks.on("refreshTile", (tileObj) => ParchmentMapCanvas.reassert(tileObj));
 Hooks.on("deleteTile", (tileDoc) => ParchmentMapCanvas.releaseTile(tileDoc.id));
 
 // Re-centre the open map when the configured actor's token moves. We don't
-// gate on `x`/`y` in the change set — v13/v14 commits token movement in ways
+// gate on `x`/`y` in the change set — Foundry commits token movement in ways
 // that don't always surface those keys here — instead we refresh whenever a
 // relevant token updates and read its live position in _prepareContext.
 function refreshMapForToken(tokenDoc) {
@@ -119,17 +119,15 @@ function refreshMapForToken(tokenDoc) {
 	ParchmentMapCanvas.refresh();
 }
 // `moveToken` fires when a move is committed (destination known immediately);
-// `updateToken` covers non-movement changes and other cores.
+// `updateToken` covers non-movement changes.
 Hooks.on("moveToken", (tokenDoc) => refreshMapForToken(tokenDoc));
 Hooks.on("updateToken", (tokenDoc) => refreshMapForToken(tokenDoc));
 
 // "Show on in-game map" checkbox in the Tile configuration sheet. The input
 // is named into our flag scope, so Foundry's form handling saves it with the
 // rest of the tile — no custom submit logic needed.
-Hooks.on("renderTileConfig", (app, html) => {
-	const element = html instanceof HTMLElement ? html : html?.[0];
-	const doc = app.document ?? app.object;
-	if (!element || !doc) return;
+Hooks.on("renderTileConfig", (app, element) => {
+	const doc = app.document;
 	const flagName = `flags.${MODULE_ID}.showOnMap`;
 	if (element.querySelector(`[name="${flagName}"]`)) return;
 	const checked = doc.getFlag(MODULE_ID, "showOnMap") ? "checked" : "";
@@ -141,9 +139,10 @@ Hooks.on("renderTileConfig", (app, html) => {
 			<input type="checkbox" name="${flagName}" ${checked} />
 		</div>
 		<p class="hint">${game.i18n.localize("SCORPPARCH.TileShowOnMapHint")}</p>`;
-	// v13+ TileConfig is tabbed and its footer sits outside the tab panes, so
+	// TileConfig is tabbed and its footer sits outside the tab panes, so
 	// anchoring on the footer makes the checkbox show on every tab. Inject into
-	// the Appearance pane instead; fall back to the form end on older layouts.
+	// the Appearance pane instead. The tile palette, which fires this hook too,
+	// has no tabs: there it goes above the footer.
 	const tab = element.querySelector('.tab[data-tab="appearance"]');
 	if (tab) tab.appendChild(group);
 	else {
