@@ -4,7 +4,7 @@
 	"description": "Displays a scene as an in-game map inside a themed frame — an aged parchment scroll or a sci-fi holo-tablet — centred on a chosen actor's token, with pan and zoom, as a window or pinned into a scene like a tile.",
 	"version": "14.7.0",
 	"compatibility": {
-		"minimum": "13",
+		"minimum": "14",
 		"verified": "14"
 	},
 	"esmodules": [
